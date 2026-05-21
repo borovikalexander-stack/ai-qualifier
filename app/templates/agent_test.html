@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Тестовый чат — {{ agent.name }}</h1>
+    <div class="table__actions">
+        <a class="btn btn--ghost" href="/admin/agents/{{ agent.id }}/edit">← Назад к агенту</a>
+        <a class="btn btn--ghost" href="/admin/agents/{{ agent.id }}/knowledge">База знаний</a>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert--error">{{ error }}</div>
+{% endif %}
+
+<div class="card chat-status">
+    <span class="badge badge--{{ agent.status.value }}">{{ agent.status.value }}</span>
+    <span>Сообщений: {{ messages|length }}</span>
+    <span>Данные заявки: {% if lead_data %}да{% else %}нет{% endif %}</span>
+    {% if latest_handoff %}
+    <span class="badge badge--handoff">Нужен менеджер</span>
+    {% endif %}
+</div>
+
+<div class="chat-layout">
+    <section>
+        <div class="chat-panel">
+            {% if messages %}
+                {% for message in messages %}
+                <article class="chat-message chat-message--{{ message.role }}">
+                    <div class="chat-message__author">
+                        {% if message.role == "user" %}Вы{% elif message.role == "assistant" %}Агент{% else %}Система{% endif %}
+                    </div>
+                    <div class="chat-message__body">{{ message.content }}</div>
+                    <div class="chat-message__time">{{ message.created_at.strftime('%H:%M') }}</div>
+                </article>
+                {% endfor %}
+            {% else %}
+            <p class="empty">Напишите первое сообщение, чтобы проверить поведение агента.</p>
+            {% endif %}
+        </div>
+
+        <form method="post" action="/admin/agents/{{ agent.id }}/test/send" class="chat-form">
+            <textarea name="message" rows="4" maxlength="8000" required></textarea>
+            <button type="submit" class="btn btn--primary">Отправить</button>
+        </form>
+
+        <form method="post" action="/admin/agents/{{ agent.id }}/test/reset" class="form__actions">
+            <button
+                type="submit"
+                class="btn btn--ghost"
+                onclick="return confirm('Сбросить тестовый чат? История сообщений будет удалена.')"
+            >
+                Сбросить тестовый чат
+            </button>
+        </form>
+    </section>
+
+    <aside class="chat-sidebar">
+        <div class="card">
+            <h2 class="section-title">Данные квалификации</h2>
+            {% if lead_data %}
+            <dl class="json-preview">
+                {% for key, value in lead_data.items() %}
+                    {% if value %}
+                    <dt>{{ key }}</dt>
+                    <dd>{{ value }}</dd>
+                    {% endif %}
+                {% endfor %}
+            </dl>
+            {% else %}
+            <p class="empty">Пока агент не извлёк данные заявки.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">Важно</h2>
+            <p class="muted">
+                Тестовый чат использует роль агента и загруженную базу знаний,
+                но пока не подключён к Telegram.
+            </p>
+            {% if latest_handoff and latest_handoff.handoff_reason %}
+            <p class="muted">Причина передачи: {{ latest_handoff.handoff_reason }}</p>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

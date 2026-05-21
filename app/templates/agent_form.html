@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ title }}</h1>
+    <a class="btn btn--ghost" href="/admin/agents">Назад</a>
+</div>
+
+<div class="card">
+    {% if errors.get("_") %}
+    <div class="alert alert--error">{{ errors["_"] }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ action_url }}" class="form">
+        <div class="form__row">
+            <label for="name">Название</label>
+            <input type="text" id="name" name="name" value="{{ form.name }}" required>
+        </div>
+
+        <div class="form__row">
+            <label for="code">Код</label>
+            <input type="text" id="code" name="code" value="{{ form.code }}" required>
+            {% if errors.get("code") %}
+            <div class="form__error">{{ errors["code"] }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form__row">
+            <label for="role_prompt">Системный промпт роли</label>
+            <textarea id="role_prompt" name="role_prompt" rows="10" required>{{ form.role_prompt }}</textarea>
+        </div>
+
+        <div class="form__row">
+            <label for="status">Статус</label>
+            <select id="status" name="status">
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if form.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form__actions">
+            <a class="btn btn--ghost" href="/admin/agents">Назад</a>
+            {% if agent and agent.id %}
+            <a class="btn btn--ghost" href="/admin/agents/{{ agent.id }}/knowledge">База знаний</a>
+            <a class="btn btn--ghost" href="/admin/agents/{{ agent.id }}/test">Тестировать</a>
+            {% endif %}
+            <button type="submit" class="btn btn--primary">Сохранить</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

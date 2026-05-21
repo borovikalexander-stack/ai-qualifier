@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Агенты</h1>
+    <a class="btn btn--primary" href="/admin/agents/new">Создать агента</a>
+</div>
+
+<div class="card">
+    {% if agents %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Код</th>
+                <th>Статус</th>
+                <th>Создан</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for agent in agents %}
+            <tr>
+                <td>{{ agent.name }}</td>
+                <td><code>{{ agent.code }}</code></td>
+                <td><span class="badge badge--{{ agent.status.value }}">{{ agent.status.value }}</span></td>
+                <td>{{ agent.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    <div class="table__actions">
+                        <a class="btn btn--ghost" href="/admin/agents/{{ agent.id }}/edit">Редактировать</a>
+                        <a class="btn btn--ghost" href="/admin/agents/{{ agent.id }}/knowledge">База знаний</a>
+                        <a class="btn btn--ghost" href="/admin/agents/{{ agent.id }}/test">Тестировать</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Агентов пока нет. Создайте первого.</p>
+    {% endif %}
+</div>
+{% endblock %}
